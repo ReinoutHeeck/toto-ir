@@ -1,0 +1,19 @@
+# Slider: sends codes[value - min] when its value changes.
+# Used from toto-ir.yaml as
+#   - !include {file: toto-ir/slider.yaml, vars: {id: intensity, name: "Intensity", min: 1, initial: 4, codes: [0x0402, 0x0403, 0x0404, 0x0405, 0x0406]}}
+defaults:
+  category: ""
+platform: template
+id: ${id}
+name: ${name}
+entity_category: ${category}
+min_value: ${min}
+max_value: ${min + codes|length - 1}
+step: 1
+restore_value: true
+initial_value: ${initial}
+optimistic: true
+on_value:
+  - lambda: |-
+      static const int codes[] = {${codes|join(', ')}};
+      id(send_toto).execute(codes[(int) x - ${min}]);

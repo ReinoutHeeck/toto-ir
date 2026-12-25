@@ -1,0 +1,15 @@
+# Select: sends codes[i] when option i is chosen.
+# Used from toto-ir.yaml as
+#   - !include {file: toto-ir/select.yaml, vars: {id: timer_saver, name: "Timer Saver", options: ["Off", "6h", "9h"], initial: "Off", codes: [0x1600, 0x1606, 0x1609]}}
+platform: template
+id: ${id}
+name: ${name}
+entity_category: config
+options: ${options}
+optimistic: true
+restore_value: true
+initial_option: ${initial}
+on_value:
+  - lambda: |-
+      static const int codes[] = {${codes|join(', ')}};
+      id(send_toto).execute(codes[i]);

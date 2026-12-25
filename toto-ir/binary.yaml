@@ -1,0 +1,19 @@
+# Binary setting: sends code_on when switched on and code_off when switched off.
+# Used from toto-ir.yaml as
+#   - !include {file: toto-ir/binary.yaml, vars: {id: beep, name: "Beep", code_on: 0x3302, code_off: 0x3301}}
+defaults:
+  restore: RESTORE_DEFAULT_ON
+platform: template
+id: ${id}
+name: ${name}
+entity_category: config
+optimistic: true
+restore_mode: ${restore}
+turn_on_action:
+  - script.execute:
+      id: send_toto
+      code: ${code_on}
+turn_off_action:
+  - script.execute:
+      id: send_toto
+      code: ${code_off}

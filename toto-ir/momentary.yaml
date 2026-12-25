@@ -1,0 +1,28 @@
+# Momentary button: sends one Toto code (or two, with code2) and switches
+# itself off after 2s. Used from toto-ir.yaml as
+#   - !include {file: toto-ir/momentary.yaml, vars: {id: flush_large, name: "Flush large", code: 0x0d00}}
+# code may also be a C++ expression, evaluated when the button is pressed.
+defaults:
+  code2: -1
+  category: ""
+  disabled: false
+platform: template
+id: ${id}
+name: ${name}
+icon: mdi:button-pointer
+optimistic: true
+entity_category: ${category}
+disabled_by_default: ${disabled}
+turn_on_action:
+  - script.execute:
+      id: send_toto
+      code: !lambda return ${code};
+  - if:
+      condition:
+        lambda: return ${code2} >= 0;
+      then:
+        - script.execute:
+            id: send_toto
+            code: ${code2}
+  - delay: 2s
+  - switch.turn_off: ${id}
