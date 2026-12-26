@@ -89,6 +89,10 @@ sensor:
     # Disable the delta filter below to see all sensor values in the log
     filters:
       - delta: ${ (${light_above} - ${light_below}) / 2 }
+  # Shows restarts in the Home Assistant history
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
 
 binary_sensor:
   - id: light
@@ -440,6 +444,10 @@ text_sensor:
     name: "Daily 4"
     id: daily_4
     entity_category: diagnostic
+  # Why the ESP last restarted
+  - platform: debug
+    reset_reason:
+      name: Reset reason
 
 time:
   - platform: homeassistant
@@ -460,6 +468,9 @@ esp32:
   framework:
     type: esp-idf
 
+# Needed for the "Reset reason" text sensor
+debug:
+
 # Enable logging
 logger:
   level: DEBUG
@@ -467,6 +478,9 @@ logger:
 
 # Enable Home Assistant API
 api:
+  # Don't restart when Home Assistant is away: the light automation works
+  # without it, and every boot sends codes that make the washlet beep
+  reboot_timeout: 0s
   encryption:
     key: !secret api_encryption_key
 
